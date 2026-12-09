@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
+  <meta name="theme-color" content="#0B1117">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ColdLedger">
+  <meta name="description" content="ColdLedger — Air-gapped vertical document extractor and Zero-Plaid private expense vault by Harrison Arbitrage LLC.">
+  <title>ColdLedger — Air-Gapped Expense Vault</title>
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Persistent Top Vault Header -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="11" width="16" height="10" rx="2.5"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name">ColdLedger</span>
+          <span class="brand-sub">HA LLC · AES-256-GCM</span>
+        </div>
+      </div>
+      <div id="airgap-pill" class="airgap-pill" role="status" aria-live="polite" title="Zero-egress Content Security Policy active">
+        <span class="pill-dot" aria-hidden="true"></span>
+        <span id="airgap-pill-text">AIR-GAPPED · OFFLINE READY</span>
+      </div>
+    </header>
+
+    <!-- ================================================================
+         SCREEN 1: VAULT UNLOCK / PIN LOCK SCREEN
+         ================================================================ -->
+    <main id="screen-lock" class="screen screen-lock" aria-label="Vault Unlock">
+      <div class="lock-card">
+        <div class="lock-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="3"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            <circle cx="12" cy="16" r="1.4" fill="currentColor"></circle>
+          </svg>
+        </div>
+
+        <h1 id="lock-title" class="lock-title">Unlock ColdLedger Vault</h1>
+        <p id="lock-subtitle" class="lock-subtitle">Enter your 6-digit PIN to unwrap your local AES-256 DEK.</p>
+
+        <div class="zero-knowledge-banner">
+          <strong>Zero-Knowledge Vault:</strong> Keys are derived locally via PBKDF2-SHA-256 (310,000 iterations). There is no cloud recovery.
+        </div>
+
+        <!-- Mode Toggle -->
+        <div class="segment-control" role="tablist" aria-label="Unlock mode">
+          <button type="button" id="mode-pin-btn" class="segment-btn active" data-auth-mode="pin">6-Digit PIN</button>
+          <button type="button" id="mode-pass-btn" class="segment-btn" data-auth-mode="passphrase">Passphrase</button>
+        </div>
+
+        <!-- PIN Mode UI -->
+        <div id="pin-mode-panel" class="pin-panel">
+          <div id="pin-dots" class="pin-dots" aria-label="PIN entry progress">
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+          </div>
+          <div id="pin-error" class="form-error hidden" role="alert"></div>
+          <div id="pin-keypad" class="pin-keypad" role="group" aria-label="PIN Keypad">
+            <button type="button" class="key-btn" data-key="1">1</button>
+            <button type="button" class="key-btn" data-key="2">2</button>
+            <button type="button" class="key-btn" data-key="3">3</button>
+            <button type="button" class="key-btn" data-key="4">4</button>
+            <button type="button" class="key-btn" data-key="5">5</button>
+            <button type="button" class="key-btn" data-key="6">6</button>
+            <button type="button" class="key-btn" data-key="7">7</button>
+            <button type="button" class="key-btn" data-key="8">8</button>
+            <button type="button" class="key-btn" data-key="9">9</button>
+            <button type="button" class="key-btn key-muted" data-key="clear">CLR</button>
+            <button type="button" class="key-btn" data-key="0">0</button>
+            <button type="button" class="key-btn key-muted" data-key="back" aria-label="Backspace">⌫</button>
+          </div>
+        </div>
+
+        <!-- Passphrase Mode UI -->
+        <form id="passphrase-form" class="pass-panel hidden" autocomplete="off">
+          <label class="field-label" for="passphrase-input">Vault Passphrase</label>
+          <input id="passphrase-input" type="password" class="text-input" placeholder="Minimum 8 characters" minlength="8" autocomplete="off">
+          <div id="passphrase-confirm-wrap" class="hidden">
+            <label class="field-label" for="passphrase-confirm">Confirm Passphrase</label>
+            <input id="passphrase-confirm" type="password" class="text-input" placeholder="Re-enter passphrase" autocomplete="off">
+          </div>
+          <div id="pass-error" class="form-error hidden" role="alert"></div>
+          <button type="submit" id="passphrase-submit" class="btn btn-primary btn-full">Unlock Vault</button>
+        </form>
+
+        <div id="lock-busy" class="lock-busy hidden">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Deriving PBKDF2-SHA-256 key (310k iterations)...</span>
+        </div>
+
+        <!-- Restore from Lock Screen option if uninitialized -->
+        <div id="lock-restore-wrap" class="lock-footer hidden">
+          <label class="btn btn-ghost btn-sm file-btn-label">
+            Restore .coldledger Backup
+            <input type="file" id="lock-restore-input" accept=".coldledger,.json,application/json" class="sr-only">
+          </label>
+        </div>
+      </div>
+    </main>
+
+    <!-- ================================================================
+         UNLOCKED WORKSPACE CONTAINER (SCREENS 2 - 7)
+         ================================================================ -->
+    <div id="workspace" class="workspace hidden">
+
+      <!-- SCREEN 2: LEDGER DASHBOARD -->
+      <section id="screen-ledger" class="screen view-section" aria-label="Ledger Dashboard">
+        <div class="section-header-row">
+          <div class="month-switcher">
+            <button type="button" id="month-prev-btn" class="icon-btn" aria-label="Previous Month">‹</button>
+            <button type="button" id="month-label-btn" class="month-label tabular-nums" title="Toggle month vs all dates">Dec 2026</button>
+            <button type="button" id="month-next-btn" class="icon-btn" aria-label="Next Month">›</button>
+          </div>
+          <button type="button" id="open-entry-import-btn" class="btn btn-secondary btn-sm">+ Entry / Import</button>
+        </div>
+
+        <!-- 2x2 KPI Strip -->
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <span class="kpi-label">Monthly Spend</span>
+            <strong id="kpi-monthly-spend" class="kpi-value tabular-nums">$0.00</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Unreconciled Queue</span>
+            <strong id="kpi-unreconciled" class="kpi-value kpi-amber tabular-nums">0</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Schedule C YTD</span>
+            <strong id="kpi-schedc-ytd" class="kpi-value kpi-emerald tabular-nums">$0.00</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">HSA / FSA Unclaimed</span>
+            <strong id="kpi-hsa-unclaimed" class="kpi-value tabular-nums">$0.00</strong>
+          </article>
+        </div>
+
+        <!-- Filter Chips -->
+        <div id="ledger-filters" class="chip-row" role="group" aria-label="Filter transactions">
+          <button type="button" class="chip active" data-filter="all">All</button>
+          <button type="button" class="chip" data-filter="unverified">Unreconciled</button>
+          <button type="button" class="chip" data-filter="reconciled">Reconciled</button>
+          <button type="button" class="chip" data-filter="schedule_c">Schedule C</button>
+          <button type="button" class="chip" data-filter="medical_eob_hsa">HSA / FSA</button>
+          <button type="button" class="chip" data-filter="contractor_lien_waiver">Contractor</button>
+        </div>
+
+        <!-- Transaction List -->
+        <div id="ledger-list" class="tx-list" aria-live="polite"></div>
+      </section>
+
+      <!-- SCREEN 3: SCAN & VERTICAL EXTRACTOR SCREEN -->
+      <section id="screen-scan" class="screen view-section hidden" aria-label="Scan and Vertical Extractor">
+        <div class="section-header-row">
+          <h2 class="screen-heading">Scan &amp; Extract</h2>
+          <button type="button" id="scan-load-sample-btn" class="btn btn-ghost btn-sm">Load Sample</button>
+        </div>
+
+        <!-- Strictly isolated file inputs for iOS Safari mitigation -->
+        <div class="capture-grid">
+          <label class="capture-btn capture-btn-primary">
+            <span class="capture-icon" aria-hidden="true">📷</span>
+            <span>Camera Scan</span>
+            <span class="capture-sub">1600px Grayscale</span>
+            <input type="file" id="scan-camera-input" accept="image/*" capture="environment" class="sr-only">
+          </label>
+          <label class="capture-btn">
+            <span class="capture-icon" aria-hidden="true">📄</span>
+            <span>Import PDF / Photo</span>
+            <span class="capture-sub">Files · iCloud · Photos</span>
+            <input type="file" id="scan-file-input" accept="image/*,application/pdf" class="sr-only">
+          </label>
+        </div>
+
+        <!-- Preview & OCR Progress -->
+        <div id="scan-preview-card" class="card hidden">
+          <div class="preview-header">
+            <span id="scan-file-meta" class="muted-text tabular-nums">No file loaded</span>
+            <span id="scan-engine-badge" class="badge badge-slate">Local Engine</span>
+          </div>
+          <img id="scan-preview-img" class="scan-preview-img hidden" alt="Preprocessed grayscale receipt preview">
+          <div id="scan-progress-wrap" class="progress-wrap hidden">
+            <div class="progress-bar-track">
+              <div id="scan-progress-fill" class="progress-bar-fill"></div>
+            </div>
+            <span id="scan-progress-label" class="muted-text">Preprocessing...</span>
+          </div>
+          <div id="scan-warning" class="notice-banner notice-amber hidden"></div>
+        </div>
+
+        <!-- 3-Segment Vertical Switcher -->
+        <div class="segment-control segment-3" role="tablist" aria-label="Document vertical">
+          <button type="button" class="segment-btn active" data-vertical="receipt_schedule_c">Business Receipt</button>
+          <button type="button" class="segment-btn" data-vertical="medical_eob_hsa">Medical EOB/HSA</button>
+          <button type="button" class="segment-btn" data-vertical="contractor_lien_waiver">Contractor/Waiver</button>
+        </div>
+
+        <!-- Collapsible Raw OCR Text Drawer -->
+        <details id="ocr-raw-drawer" class="card details-card">
+          <summary class="details-summary">Raw OCR / Document Text (Editable)</summary>
+          <textarea id="scan-ocr-text" class="textarea-input" rows="5" placeholder="Captured OCR text appears here. You can also paste receipt/EOB text and tap Re-Parse."></textarea>
+          <button type="button" id="scan-reparse-btn" class="btn btn-secondary btn-sm">Re-Parse Text</button>
+        </details>
+
+        <!-- Typed Vertical Extraction Form -->
+        <form id="scan-extract-form" class="card form-stack">
+          <div id="scan-dynamic-fields" class="form-stack"></div>
+          <button type="submit" id="scan-save-btn" class="btn btn-primary btn-full">Save &amp; Run Auto-Match</button>
+        </form>
+      </section>
+
+      <!-- SCREEN 4: RECONCILIATION MATCH QUEUE -->
+      <section id="screen-match" class="screen view-section hidden" aria-label="Reconciliation Match Queue">
+        <div class="section-header-row">
+          <h2 class="screen-heading">Match Queue</h2>
+          <span id="match-queue-count" class="badge badge-amber tabular-nums">0 pending</span>
+        </div>
+
+        <div id="match-empty-state" class="card empty-state hidden">
+          <div class="empty-icon" aria-hidden="true">✓</div>
+          <h3>Queue Clear</h3>
+          <p class="muted-text">Every scanned document is reconciled. Scan a receipt or import a bank statement to continue.</p>
+          <button type="button" id="match-go-scan-btn" class="btn btn-primary">Scan Document</button>
+        </div>
+
+        <div id="match-card-container" class="match-stack hidden">
+          <!-- Top Half: Scanned Document -->
+          <article class="card match-doc-card">
+            <div class="match-card-label">
+              <span>SCANNED DOCUMENT</span>
+              <span id="match-doc-type" class="badge badge-slate">Business Receipt</span>
+            </div>
+            <div class="match-doc-body">
+              <img id="match-doc-thumb" class="match-thumb hidden" alt="Document thumbnail">
+              <div class="match-doc-info">
+                <strong id="match-doc-vendor" class="match-title">—</strong>
+                <div class="match-meta-row tabular-nums">
+                  <span id="match-doc-date">—</span>
+                  <span id="match-doc-amount" class="amount-strong">$0.00</span>
+                </div>
+                <span id="match-doc-file" class="muted-text small-text">—</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Center Bridge: Composite Score & Deltas -->
+          <div id="match-bridge" class="match-bridge">
+            <div class="bridge-score-row">
+              <span id="match-score-pill" class="score-pill tabular-nums">0% Match</span>
+              <div class="candidate-pager">
+                <button type="button" id="cand-prev-btn" class="icon-btn icon-btn-sm" aria-label="Previous candidate">‹</button>
+                <span id="cand-index-label" class="tabular-nums small-text">1 / 1</span>
+                <button type="button" id="cand-next-btn" class="icon-btn icon-btn-sm" aria-label="Next candidate">›</button>
+              </div>
+            </div>
+            <div id="match-deltas-row" class="bridge-deltas tabular-nums"></div>
+          </div>
+
+          <!-- Bottom Half: Candidate Bank Row -->
+          <article id="match-tx-card" class="card match-tx-card">
+            <div class="match-card-label">
+              <span>CANDIDATE BANK ROW</span>
+              <span id="match-tx-account" class="muted-text small-text">—</span>
+            </div>
+            <div id="match-tx-content">
+              <strong id="match-tx-merchant" class="match-title">—</strong>
+              <div class="match-meta-row tabular-nums">
+                <span id="match-tx-date">—</span>
+                <span id="match-tx-amount" class="amount-strong">$0.00</span>
+              </div>
+              <span id="match-tx-cat" class="muted-text small-text">—</span>
+            </div>
+            <div id="match-no-candidate" class="muted-text hidden">
+              No bank row within ±$0.50 and ±7 days. Tap <strong>Create New Row</strong> to record directly from this document.
+            </div>
+          </article>
+
+          <!-- Action Bar -->
+          <div class="match-actions">
+            <button type="button" id="match-skip-btn" class="btn btn-ghost">Skip</button>
+            <button type="button" id="match-create-btn" class="btn btn-secondary">Create New Row</button>
+            <button type="button" id="match-bind-btn" class="btn btn-primary">Bind &amp; Reconcile</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 5: ZERO-PLAID QUICK ENTRY & BANK CSV/OFX IMPORTER -->
+      <section id="screen-ingest" class="screen view-section hidden" aria-label="Quick Entry and Bank Importer">
+        <div class="section-header-row">
+          <h2 class="screen-heading">Zero-Plaid Ingest</h2>
+          <button type="button" id="ingest-back-btn" class="btn btn-ghost btn-sm">Back to Ledger</button>
+        </div>
+
+        <div class="segment-control" role="tablist" aria-label="Ingest mode">
+          <button type="button" class="segment-btn active" data-ingest-tab="quick">Quick Entry</button>
+          <button type="button" class="segment-btn" data-ingest-tab="import">Import CSV / OFX</button>
+        </div>
+
+        <!-- Sub-Tab 1: Quick Entry -->
+        <form id="quick-entry-form" class="card form-stack">
+          <div class="quick-amount-display">
+            <span class="muted-text small-text">EXPENSE AMOUNT</span>
+            <div id="qe-amount-readout" class="amount-hero tabular-nums">$0.00</div>
+          </div>
+
+          <div class="quick-keypad" id="qe-keypad" role="group" aria-label="Amount keypad">
+            <button type="button" class="key-btn key-btn-sm" data-qkey="1">1</button>
+            <button type="button" class="key-btn key-btn-sm" data-qkey="2">2</button>
+            <button type="button" class="key-btn key-btn-sm" data-qkey="3">3</button>
+            <button type="button" class="key-btn key-btn-sm" data-qkey="4">4</button>
+            <button type="button" class="key-btn key-btn-sm" data-qkey="5">5</button>
+            <button type="button" class="key-btn key-btn-sm" data-qkey="6">6</button>
+            <button type="button" class="key-btn key-btn-sm" data-qkey="7">7</button>
+            <button type="button" class="key-btn key-btn-sm" data-qkey="8">8</button>
+            <button type="button" class="key-btn key-btn-sm" data-qkey="9">9</button>
+            <button type="button" class="key-btn key-btn-sm key-muted" data-qkey="00">00</button>
+            <button type="button" class="key-btn key-btn-sm" data-qkey="0">0</button>
+            <button type="button" class="key-btn key-btn-sm key-muted" data-qkey="back">⌫</button>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="qe-merchant">Merchant / Payee</label>
+            <div class="input-with-btn">
+              <input id="qe-merchant" type="text" class="text-input" list="merchant-datalist" placeholder="e.g., Home Depot, Johns Hopkins" required>
+              <button type="button" id="qe-voice-btn" class="icon-btn" title="Voice input (device local)" aria-label="Voice input">🎤</button>
+            </div>
+            <datalist id="merchant-datalist"></datalist>
+          </div>
+
+          <div class="two-col">
+            <div class="field-group">
+              <label class="field-label" for="qe-date">Posted Date</label>
+              <input id="qe-date" type="date" class="text-input tabular-nums" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="qe-account">Account Label</label>
+              <input id="qe-account" type="text" class="text-input" value="Business Card" placeholder="Chase Ink / Cash">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Category</label>
+            <div id="qe-category-chips" class="chip-row chip-wrap"></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="qe-job-tag">Job / Project Tag (Optional)</label>
+            <input id="qe-job-tag" type="text" class="text-input" placeholder="e.g., RITCHIE-PATIO-PHASE2">
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Save Encrypted Transaction</button>
+        </form>
+
+        <!-- Sub-Tab 2: Bank CSV / OFX Importer -->
+        <div id="statement-import-panel" class="form-stack hidden">
+          <div class="card form-stack">
+            <p class="muted-text small-text">Auto-detects <strong>Chase, AmEx, Bank of America, Capital One, Wells Fargo CSV</strong> and <strong>OFX / QFX</strong>. Zero bank logins, zero Plaid.</p>
+
+            <div class="field-group">
+              <label class="field-label" for="import-account-label">Account Label (Used in SHA-256 Dedup Hash)</label>
+              <input id="import-account-label" type="text" class="text-input" value="Chase Business Ink" placeholder="e.g., Chase Ink, AmEx Gold">
+            </div>
+
+            <label class="capture-btn capture-btn-primary">
+              <span class="capture-icon" aria-hidden="true">📥</span>
+              <span>Select CSV / OFX / QFX File</span>
+              <span class="capture-sub">Parsed 100% locally in browser memory</span>
+              <input type="file" id="statement-file-input" accept=".csv,.ofx,.qfx,text/csv,application/x-ofx" class="sr-only">
+            </label>
+
+            <button type="button" id="load-sample-csv-btn" class="btn btn-ghost btn-sm">Load Built-In Sample Statement CSV</button>
+          </div>
+
+          <!-- Pre-Import Deduplication Banner & Preview -->
+          <div id="import-preview-card" class="card form-stack hidden">
+            <div id="import-dedup-banner" class="notice-banner notice-emerald"></div>
+            <div class="preview-table-wrap">
+              <table class="mini-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Merchant</th>
+                    <th class="num-col">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="import-preview-tbody"></tbody>
+              </table>
+            </div>
+            <button type="button" id="commit-import-btn" class="btn btn-primary btn-full">Commit Encrypted Import</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 6: EXPORT PACKETS -->
+      <section id="screen-export" class="screen view-section hidden" aria-label="Export Packets">
+        <h2 class="screen-heading">Export Packets</h2>
+
+        <div id="export-packet-cards" class="packet-grid" role="radiogroup" aria-label="Export Packet Type">
+          <button type="button" class="packet-card active" data-packet="schedule_c">
+            <strong>IRS Schedule C</strong>
+            <span class="muted-text small-text">Line totals &amp; 50% meals</span>
+          </button>
+          <button type="button" class="packet-card" data-packet="hsa_fsa">
+            <strong>HSA / FSA Medical</strong>
+            <span class="muted-text small-text">EOBs &amp; patient share</span>
+          </button>
+          <button type="button" class="packet-card" data-packet="contractor">
+            <strong>Contractor / Job</strong>
+            <span class="muted-text small-text">Invoices &amp; lien waivers</span>
+          </button>
+          <button type="button" class="packet-card" data-packet="full_ledger">
+            <strong>Full Ledger</strong>
+            <span class="muted-text small-text">All encrypted records</span>
+          </button>
+        </div>
+
+        <div class="card form-stack">
+          <div class="two-col">
+            <div class="field-group">
+              <label class="field-label" for="export-start-date">Start Date</label>
+              <input id="export-start-date" type="date" class="text-input tabular-nums">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="export-end-date">End Date</label>
+              <input id="export-end-date" type="date" class="text-input tabular-nums">
+            </div>
+          </div>
+
+          <div id="export-job-wrap" class="field-group hidden">
+            <label class="field-label" for="export-job-filter">Filter by Job Tag (Optional)</label>
+            <input id="export-job-filter" type="text" class="text-input" placeholder="e.g., RITCHIE-PATIO">
+          </div>
+
+          <!-- Pre-Flight Audit Banner -->
+          <div id="export-preflight-banner" class="notice-banner notice-emerald"></div>
+
+          <!-- 3 Export CTAs -->
+          <div class="form-stack">
+            <button type="button" id="export-csv-btn" class="btn btn-secondary btn-full">Download CSV Ledger</button>
+            <button type="button" id="export-pdf-btn" class="btn btn-secondary btn-full">Generate Merged Audit PDF</button>
+            <button type="button" id="export-zip-btn" class="btn btn-primary btn-full">Generate Full ZIP Packet</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 7: VAULT SECURITY & ENCRYPTED BACKUP SETTINGS -->
+      <section id="screen-vault" class="screen view-section hidden" aria-label="Vault Security and Settings">
+        <h2 class="screen-heading">Vault Security</h2>
+
+        <!-- 14-Day Backup Health Banner -->
+        <div id="backup-health-banner" class="notice-banner notice-amber"></div>
+
+        <!-- Encrypted Backup & Restore -->
+        <article class="card form-stack">
+          <h3 class="card-title">Encrypted Vault Backup (.coldledger)</h3>
+          <p class="muted-text small-text">Exports raw AES-256-GCM envelopes + wrapped DEK header. Never writes plaintext to disk.</p>
+          <div class="two-col">
+            <button type="button" id="vault-export-backup-btn" class="btn btn-primary">Export Backup</button>
+            <label class="btn btn-secondary file-btn-label">
+              Restore Backup
+              <input type="file" id="vault-restore-backup-input" accept=".coldledger,.json,application/json" class="sr-only">
+            </label>
+          </div>
+        </article>
+
+        <!-- Auto-Lock & PIN Re-Wrap -->
+        <article class="card form-stack">
+          <h3 class="card-title">Session &amp; Key Management</h3>
+          <div class="field-group">
+            <label class="field-label" for="auto-lock-select">Inactivity Auto-Lock Timer</label>
+            <select id="auto-lock-select" class="text-input">
+              <option value="60">1 Minute</option>
+              <option value="300" selected>5 Minutes</option>
+              <option value="900">15 Minutes</option>
+              <option value="1800">30 Minutes</option>
+              <option value="0">Never (Manual Lock)</option>
+            </select>
+          </div>
+          <div class="two-col">
+            <button type="button" id="open-change-pin-btn" class="btn btn-secondary">Change PIN / Key</button>
+            <button type="button" id="lock-now-btn" class="btn btn-ghost">Lock Vault Now</button>
+          </div>
+        </article>
+
+        <!-- Storage Persistence Inspector (iOS Safari 7-Day Mitigation) -->
+        <article class="card form-stack">
+          <h3 class="card-title">Storage Persistence Inspector</h3>
+          <div id="storage-inspector-rows" class="kv-list tabular-nums"></div>
+          <p class="muted-text small-text">iOS Safari Tip: Install via <strong>Share → Add to Home Screen</strong> to prevent 7-day WebKit storage eviction.</p>
+          <button type="button" id="request-persist-btn" class="btn btn-secondary btn-sm">Request Persistent Storage</button>
+        </article>
+
+        <!-- Air-Gap Network Audit Readout -->
+        <article class="card form-stack">
+          <h3 class="card-title">Air-Gap Network Audit</h3>
+          <div id="airgap-audit-rows" class="kv-list tabular-nums"></div>
+        </article>
+
+        <!-- Danger Zone: Wipe Local Vault -->
+        <article class="card danger-card form-stack">
+          <h3 class="card-title danger-title">Danger Zone</h3>
+          <p class="muted-text small-text">Permanently erases all encrypted IndexedDB stores and the wrapped DEK on this device.</p>
+          <button type="button" id="open-wipe-modal-btn" class="btn btn-danger btn-full">Wipe Local Vault</button>
+        </article>
+      </section>
+
+      <!-- 4-TAB BOTTOM NAVIGATION + CENTER SCAN (+) FAB -->
+      <nav class="bottom-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-tab active" data-screen="ledger">
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span class="nav-label">Ledger</span>
+        </button>
+        <button type="button" class="nav-tab" data-screen="match">
+          <span class="nav-icon" aria-hidden="true">⇄</span>
+          <span class="nav-label">Match</span>
+          <span id="nav-match-badge" class="nav-badge hidden tabular-nums">0</span>
+        </button>
+        <div class="fab-slot">
+          <button type="button" id="fab-scan-btn" class="scan-fab" aria-label="Scan Document" data-screen="scan">+</button>
+        </div>
+        <button type="button" class="nav-tab" data-screen="export">
+          <span class="nav-icon" aria-hidden="true">⇪</span>
+          <span class="nav-label">Export</span>
+        </button>
+        <button type="button" class="nav-tab" data-screen="vault">
+          <span class="nav-icon" aria-hidden="true">⛨</span>
+          <span class="nav-label">Vault</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ================================================================
+         MODAL SHEETS (Transaction Detail, Change PIN, Wipe Confirmation)
+         ================================================================ -->
+    <div id="tx-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tx-modal-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 id="tx-modal-title">Transaction Detail</h3>
+          <button type="button" class="icon-btn" data-close-modal="tx-detail-modal" aria-label="Close">✕</button>
+        </div>
+        <form id="tx-detail-form" class="form-stack">
+          <input type="hidden" id="tx-detail-id">
+          <div class="field-group">
+            <label class="field-label" for="tx-detail-merchant">Merchant</label>
+            <input id="tx-detail-merchant" type="text" class="text-input" required>
+          </div>
+          <div class="two-col">
+            <div class="field-group">
+              <label class="field-label" for="tx-detail-date">Posted Date</label>
+              <input id="tx-detail-date" type="date" class="text-input tabular-nums" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="tx-detail-amount">Amount ($)</label>
+              <input id="tx-detail-amount" type="number" step="0.01" class="text-input tabular-nums" required>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field-group">
+              <label class="field-label" for="tx-detail-category">Category</label>
+              <select id="tx-detail-category" class="text-input"></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="tx-detail-job">Job Tag</label>
+              <input id="tx-detail-job" type="text" class="text-input" placeholder="Optional">
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="tx-detail-notes">Notes</label>
+            <textarea id="tx-detail-notes" class="textarea-input" rows="2"></textarea>
+          </div>
+          <div id="tx-detail-linked-doc" class="notice-banner notice-emerald hidden"></div>
+          <div class="two-col">
+            <button type="button" id="tx-delete-btn" class="btn btn-danger">Delete</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="change-pin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="change-pin-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 id="change-pin-title">Change PIN / Passphrase</h3>
+          <button type="button" class="icon-btn" data-close-modal="change-pin-modal" aria-label="Close">✕</button>
+        </div>
+        <form id="change-pin-form" class="form-stack" autocomplete="off">
+          <p class="muted-text small-text">Re-wraps your existing 256-bit DEK with a fresh salt and 310,000 PBKDF2 iterations. Zero record re-encryption.</p>
+          <div class="field-group">
+            <label class="field-label" for="cp-current">Current PIN or Passphrase</label>
+            <input id="cp-current" type="password" class="text-input" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="cp-mode">New Credential Type</label>
+            <select id="cp-mode" class="text-input">
+              <option value="pin">6-Digit PIN</option>
+              <option value="passphrase">Passphrase (8+ chars)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="cp-new">New PIN / Passphrase</label>
+            <input id="cp-new" type="password" class="text-input" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="cp-confirm">Confirm New Credential</label>
+            <input id="cp-confirm" type="password" class="text-input" required>
+          </div>
+          <div id="cp-error" class="form-error hidden" role="alert"></div>
+          <button type="submit" class="btn btn-primary btn-full">Re-Wrap Vault DEK</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="wipe-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wipe-modal-title">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 id="wipe-modal-title" class="danger-title">Confirm Permanent Vault Wipe</h3>
+          <button type="button" class="icon-btn" data-close-modal="wipe-modal" aria-label="Close">✕</button>
+        </div>
+        <form id="wipe-form" class="form-stack" autocomplete="off">
+          <p class="muted-text small-text">This deletes all encrypted transactions, documents, links, and keys in IndexedDB. Type <strong>WIPE</strong> below to confirm.</p>
+          <input id="wipe-confirm-input" type="text" class="text-input" placeholder="Type WIPE" required>
+          <div class="two-col">
+            <button type="button" class="btn btn-ghost" data-close-modal="wipe-modal">Cancel</button>
+            <button type="submit" class="btn btn-danger">Erase Everything</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
