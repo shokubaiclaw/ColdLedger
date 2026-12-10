@@ -1,3 +1,15 @@
+# ColdLedger v1.1.0 — Air-Gapped Expense Vault PWA
+
+**Developer:** Harrison AI Agents (`https://harrisonaiagents.com`)  
+**Publisher:** Harrison Arbitrage LLC (`HA_LLC`, D-U-N-S `14-199-8871`)  
+**Live HTTPS URL:** `https://shokubaiclaw.github.io/ColdLedger/`
+
+## v1.1.0 Standardization Highlights
+- Moved all 6 first-party ES modules into `js/` to match the canonical HA_LLC PWA folder layout.
+- Updated `sw.js` (`coldledger-vault-v1.1.0`) to precache `js/*` and both sample CSVs while removing non-existent vendor probes that caused install-time 404s.
+- Added 2-layer attribution (`Developer: Harrison AI Agents` / `Publisher: Harrison Arbitrage LLC, D-U-N-S 14-199-8871`) and split `any` / `maskable` icon entries in `manifest.json`.
+- Added descriptive `README.md` documentation to every directory.
+
 # ColdLedger — Air-Gapped Vertical Document Extractor & Zero-Plaid Private Expense Vault
 
 **Organization:** Harrison Arbitrage LLC  

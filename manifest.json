@@ -1,26 +1,42 @@
 {
-  "name": "ColdLedger — Air-Gapped Expense Vault",
+  "name": "ColdLedger \u2014 Air-Gapped Expense Vault",
   "short_name": "ColdLedger",
-  "description": "Zero-backend, air-gapped vertical document extractor and Zero-Plaid private expense ledger by Harrison Arbitrage LLC.",
+  "description": "Air-gapped vertical document extractor and private expense vault. Developer: Harrison AI Agents | Publisher: Harrison Arbitrage LLC (D-U-N-S 14-199-8871).",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
   "background_color": "#101115",
   "theme_color": "#101115",
-  "categories": ["finance", "productivity", "utilities"],
+  "categories": [
+    "finance",
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "./icons/icon.svg",

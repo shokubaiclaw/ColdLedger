@@ -277,7 +277,7 @@ export function generateAuditPdfBytes(packetType, filteredTx, docsById, linksByT
   };
   const title = titleMap[packetType] || 'ColdLedger Audit Packet';
   const audit = runPreflightAudit(filteredTx, categoriesMap);
-  const subtitle = `Harrison Arbitrage LLC | Generated Offline: ${new Date().toISOString().slice(0, 10)} | Rows: ${audit.totalTx} | Reconciled: ${audit.reconciledCount}/${audit.totalTx} | Gross: ${formatCents(audit.totalCents)} | Deductible: ${formatCents(audit.deductibleCents)}`;
+  const subtitle = `Developer: Harrison AI Agents | Publisher: Harrison Arbitrage LLC (D-U-N-S 14-199-8871) | Generated Offline: ${new Date().toISOString().slice(0, 10)} | Rows: ${audit.totalTx} | Reconciled: ${audit.reconciledCount}/${audit.totalTx} | Gross: ${formatCents(audit.totalCents)} | Deductible: ${formatCents(audit.deductibleCents)}`;
 
   // Use vendored jsPDF if available
   if (window.jspdf && window.jspdf.jsPDF) {
@@ -459,7 +459,10 @@ export async function generateZipPacketBytes(packetType, filteredTx, docsById, l
   const manifestJson = JSON.stringify(
     {
       product: 'ColdLedger Phase-1 Web MVP',
-      organization: 'Harrison Arbitrage LLC',
+      developer: 'Harrison AI Agents',
+    publisher: 'Harrison Arbitrage LLC',
+    duns: '14-199-8871',
+    organization: 'Harrison Arbitrage LLC',
       packet_type: packetType,
       generated_at: new Date().toISOString(),
       transaction_count: audit.totalTx,
