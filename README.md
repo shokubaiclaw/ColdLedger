@@ -1,7 +1,7 @@
 # ColdLedger — Air-Gapped Vertical Document Extractor & Zero-Plaid Private Expense Vault
 
 **Organization:** Harrison Arbitrage LLC  
-**Product:** ColdLedger (Phase-1 Web-First Mobile PWA)  
+**Product:** ColdLedger v1.0.1 (Phase-1 Web-First Mobile PWA)  
 **GitHub Repository:** `https://github.com/ShokubaiClaw/ColdLedger`  
 **GitHub Pages HTTPS Test URL:** `https://shokubaiclaw.github.io/ColdLedger/`  
 **Target Runtime:** iOS Safari & Android Chrome (Installed Offline Standalone PWA)
@@ -98,6 +98,7 @@ ColdLedger/
 ├── exporter.js
 ├── favicon.ico
 ├── icons/
+│   ├── apple-touch-icon.png
 │   ├── icon-192.png
 │   ├── icon-512.png
 │   └── icon.svg

@@ -1,30 +1,53 @@
 /* ============================================================================
- * ColdLedger Fintech Vault Design System (styles.css)
- * High-Contrast Slate (#0B1117 / #141C24), Emerald (#10B981), Amber (#F59E0B),
- * Crimson (#EF4444). Minimum 44x44px touch targets & tabular-nums everywhere.
+ * ColdLedger Fintech Vault Design System (styles.css) v1.0.1
+ * Harrison AI Agents Brand Palette:
+ *   Dark Default: Obsidian (#101115), Surface (#15171c), Elevated (rgba(24,26,32,0.92)),
+ *   Harrison Crimson (#b8232c / #d62f39), Crest Gold (#d4af37 / #f5c518),
+ *   Platinum (#f2f3f5 / #c2c6cf / #8e94a0).
+ *   Light Mode [data-theme="light"]: Alabaster Ivory (#f8f6f2), Surface (#ffffff),
+ *   Deep Crimson (#9e1b22), Antique Gold (#9c7a23).
+ *   Functional Status: Emerald (#10B981), Amber (#F59E0B).
+ *   Minimum 44x44px touch targets & tabular-nums everywhere.
  * ============================================================================ */
 
 :root {
-  --bg-base: #0B1117;
-  --bg-card: #141C24;
-  --bg-elevated: #1B2632;
-  --border: #253445;
-  --border-subtle: #1D2936;
-  --text-primary: #E8EEF5;
-  --text-secondary: #98A9BC;
-  --text-muted: #708398;
+  --bg-base: #101115;
+  --bg-surface: #15171c;
+  --bg-card: rgba(24, 26, 32, 0.92);
+  --bg-elevated: #1c1f27;
+  --border: rgba(212, 175, 55, 0.24);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --text-primary: #f2f3f5;
+  --text-secondary: #c2c6cf;
+  --text-muted: #8e94a0;
+
+  --top-bar-bg: rgba(16, 17, 21, 0.92);
+  --bottom-nav-bg: rgba(21, 23, 28, 0.96);
+
+  --accent-crimson: #b8232c;
+  --accent-crimson-bright: #d62f39;
+  --accent-crimson-bg: rgba(184, 35, 44, 0.16);
+  --accent-crimson-border: rgba(214, 47, 57, 0.42);
+
+  --accent-gold: #d4af37;
+  --accent-gold-bright: #f5c518;
+  --accent-gold-bg: rgba(212, 175, 55, 0.14);
+  --accent-gold-border: rgba(212, 175, 55, 0.36);
 
   --emerald: #10B981;
   --emerald-bg: rgba(16, 185, 129, 0.14);
   --emerald-border: rgba(16, 185, 129, 0.35);
+  --emerald-text: #A7F3D0;
 
   --amber: #F59E0B;
   --amber-bg: rgba(245, 158, 11, 0.14);
   --amber-border: rgba(245, 158, 11, 0.38);
+  --amber-text: #FDE68A;
 
-  --crimson: #EF4444;
-  --crimson-bg: rgba(239, 68, 68, 0.14);
-  --crimson-border: rgba(239, 68, 68, 0.4);
+  --crimson: #d62f39;
+  --crimson-bg: rgba(214, 47, 57, 0.14);
+  --crimson-border: rgba(214, 47, 57, 0.42);
+  --crimson-text: #FCA5A5;
 
   --radius-sm: 10px;
   --radius-md: 14px;
@@ -35,6 +58,38 @@
 
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[data-theme="light"] {
+  --bg-base: #f8f6f2;
+  --bg-surface: #ffffff;
+  --bg-card: #ffffff;
+  --bg-elevated: #f1eee8;
+  --border: rgba(156, 122, 35, 0.26);
+  --border-subtle: rgba(16, 17, 21, 0.09);
+  --text-primary: #101115;
+  --text-secondary: #4a4e58;
+  --text-muted: #6e7380;
+
+  --top-bar-bg: rgba(248, 246, 242, 0.94);
+  --bottom-nav-bg: rgba(255, 255, 255, 0.96);
+
+  --accent-crimson: #9e1b22;
+  --accent-crimson-bright: #b8232c;
+  --accent-crimson-bg: rgba(158, 27, 34, 0.10);
+  --accent-crimson-border: rgba(158, 27, 34, 0.32);
+
+  --accent-gold: #9c7a23;
+  --accent-gold-bright: #b58e2a;
+  --accent-gold-bg: rgba(156, 122, 35, 0.12);
+  --accent-gold-border: rgba(156, 122, 35, 0.34);
+
+  --emerald-text: #065F46;
+  --amber-text: #78350F;
+  --crimson: #9e1b22;
+  --crimson-bg: rgba(158, 27, 34, 0.10);
+  --crimson-border: rgba(158, 27, 34, 0.32);
+  --crimson-text: #9e1b22;
 }
 
 *,
@@ -98,7 +153,7 @@ body {
   justify-content: space-between;
   gap: 10px;
   padding: calc(10px + var(--safe-top)) 14px 10px;
-  background: rgba(11, 17, 23, 0.94);
+  background: var(--top-bar-bg);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -114,9 +169,9 @@ body {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: var(--emerald-bg);
-  border: 1px solid var(--emerald-border);
-  color: var(--emerald);
+  background: var(--accent-gold-bg);
+  border: 1px solid var(--accent-gold-border);
+  color: var(--accent-gold);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -209,7 +264,7 @@ body {
 
 .danger-card {
   border-color: var(--crimson-border);
-  background: rgba(239, 68, 68, 0.06);
+  background: var(--crimson-bg);
 }
 
 .danger-title {
@@ -256,13 +311,13 @@ body {
 }
 
 .btn-primary {
-  background: var(--emerald);
-  color: #062118;
+  background: var(--accent-crimson);
+  color: #f2f3f5;
   font-weight: 700;
 }
 
 .btn-primary:hover {
-  background: #14cc8f;
+  background: var(--accent-crimson-bright);
 }
 
 .btn-secondary {
@@ -279,7 +334,7 @@ body {
 
 .btn-danger {
   background: var(--crimson);
-  color: #FFFFFF;
+  color: #f2f3f5;
   font-weight: 700;
 }
 
@@ -335,9 +390,9 @@ body {
   width: 60px;
   height: 60px;
   border-radius: 16px;
-  background: var(--emerald-bg);
-  border: 1px solid var(--emerald-border);
-  color: var(--emerald);
+  background: var(--accent-gold-bg);
+  border: 1px solid var(--accent-gold-border);
+  color: var(--accent-gold);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -363,7 +418,7 @@ body {
   border-radius: var(--radius-sm);
   background: var(--amber-bg);
   border: 1px solid var(--amber-border);
-  color: #FDE68A;
+  color: var(--amber-text);
   font-size: 12.5px;
   line-height: 1.4;
 }
@@ -426,9 +481,9 @@ body {
 }
 
 .pin-dot.filled {
-  background: var(--emerald);
-  border-color: var(--emerald);
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.55);
+  background: var(--accent-gold);
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 8px rgba(212, 175, 55, 0.55);
 }
 
 .pin-keypad {
@@ -455,8 +510,8 @@ body {
 }
 
 .key-btn:active {
-  background: var(--emerald-bg);
-  border-color: var(--emerald);
+  background: var(--accent-gold-bg);
+  border-color: var(--accent-gold);
 }
 
 .key-btn-sm {
@@ -488,8 +543,8 @@ body {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 2px solid var(--emerald-border);
-  border-top-color: var(--emerald);
+  border: 2px solid var(--accent-gold-border);
+  border-top-color: var(--accent-gold);
   animation: spin 0.8s linear infinite;
 }
 
@@ -503,7 +558,7 @@ body {
   border-radius: var(--radius-sm);
   background: var(--crimson-bg);
   border: 1px solid var(--crimson-border);
-  color: #FCA5A5;
+  color: var(--crimson-text);
   font-size: 13px;
   text-align: center;
 }
@@ -602,9 +657,9 @@ body {
 }
 
 .chip.active {
-  background: var(--emerald-bg);
-  border-color: var(--emerald);
-  color: var(--emerald);
+  background: var(--accent-crimson-bg);
+  border-color: var(--accent-crimson-bright);
+  color: var(--text-primary);
 }
 
 .tx-list {
@@ -630,7 +685,7 @@ body {
 }
 
 .tx-row:hover {
-  border-color: #364B63;
+  border-color: var(--accent-gold);
 }
 
 .tx-line-1,
@@ -725,8 +780,8 @@ body {
 }
 
 .capture-btn-primary {
-  border-color: var(--emerald-border);
-  background: var(--emerald-bg);
+  border-color: var(--accent-gold-border);
+  background: var(--accent-gold-bg);
 }
 
 .capture-icon {
@@ -967,7 +1022,7 @@ body {
   font-size: 34px;
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: var(--emerald);
+  color: var(--accent-gold);
 }
 
 .quick-keypad {
@@ -1037,8 +1092,8 @@ body {
 }
 
 .packet-card.active {
-  border-color: var(--emerald);
-  background: var(--emerald-bg);
+  border-color: var(--accent-gold);
+  background: var(--accent-gold-bg);
 }
 
 /* ============================================================================
@@ -1085,7 +1140,7 @@ body {
 .text-input:focus,
 .textarea-input:focus {
   outline: none;
-  border-color: var(--emerald);
+  border-color: var(--accent-gold);
 }
 
 .two-col {
@@ -1139,13 +1194,13 @@ body {
 .notice-emerald {
   background: var(--emerald-bg);
   border: 1px solid var(--emerald-border);
-  color: #A7F3D0;
+  color: var(--emerald-text);
 }
 
 .notice-amber {
   background: var(--amber-bg);
   border: 1px solid var(--amber-border);
-  color: #FDE68A;
+  color: var(--amber-text);
 }
 
 .kv-list {
@@ -1181,9 +1236,9 @@ body {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--emerald-bg);
-  border: 1px solid var(--emerald-border);
-  color: var(--emerald);
+  background: var(--accent-gold-bg);
+  border: 1px solid var(--accent-gold-border);
+  color: var(--accent-gold);
   font-size: 22px;
   display: flex;
   align-items: center;
@@ -1202,7 +1257,7 @@ body {
   max-width: 540px;
   height: calc(var(--nav-height) + var(--safe-bottom));
   padding-bottom: var(--safe-bottom);
-  background: rgba(14, 21, 29, 0.96);
+  background: var(--bottom-nav-bg);
   backdrop-filter: blur(12px);
   border-top: 1px solid var(--border);
   display: grid;
@@ -1227,7 +1282,7 @@ body {
 }
 
 .nav-tab.active {
-  color: var(--emerald);
+  color: var(--accent-gold);
 }
 
 .nav-icon {
@@ -1249,7 +1304,7 @@ body {
   padding: 0 5px;
   border-radius: 999px;
   background: var(--amber);
-  color: #1A1200;
+  color: #101115;
   font-size: 10.5px;
   font-weight: 800;
   display: inline-flex;
@@ -1269,12 +1324,12 @@ body {
   margin-top: -22px;
   border-radius: 50%;
   border: 3px solid var(--bg-base);
-  background: var(--emerald);
-  color: #052017;
+  background: var(--accent-crimson);
+  color: #f2f3f5;
   font-size: 30px;
   font-weight: 700;
   line-height: 1;
-  box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+  box-shadow: 0 6px 20px rgba(184, 35, 44, 0.45);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -1291,7 +1346,7 @@ body {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(4, 8, 13, 0.78);
+  background: rgba(10, 11, 14, 0.78);
   z-index: 60;
   display: flex;
   align-items: flex-end;
@@ -1332,8 +1387,8 @@ body {
   max-width: calc(100% - 28px);
   padding: 10px 16px;
   border-radius: 999px;
-  background: #1D2C3C;
-  border: 1px solid var(--emerald-border);
+  background: var(--bg-surface);
+  border: 1px solid var(--accent-gold-border);
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 600;

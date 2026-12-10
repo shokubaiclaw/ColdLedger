@@ -2,7 +2,7 @@
  * ColdLedger Service Worker (sw.js)
  * Zero-egress offline-first caching with relative paths for GitHub Pages subpath hosting.
  */
-const CACHE_NAME = 'coldledger-vault-v1.0.0';
+const CACHE_NAME = 'coldledger-vault-v1.0.1';
 
 const CORE_ASSETS = [
   './',
@@ -16,6 +16,7 @@ const CORE_ASSETS = [
   './exporter.js',
   './manifest.json',
   './favicon.ico',
+  './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon.svg',
